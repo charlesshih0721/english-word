@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>單字卡盒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly study desk, focused, no clutter
+   IDEA: a box of ruled index cards on a ring, one stack per week
+   PICTURE: the live card itself — big word on a ruled index card with a red head line
+   COLOUR and TYPE: marigold desk, white cards, red head rule, blue ruling; Bitter for English words, Noto Sans TC for Chinese
+   LAYOUT: one column up to 980px; set list as a stack of cards; study views put the card at the top */
+:root{color-scheme:light;--bg:#ffffff;--card:#ffffff;--ink:#16161a;--mute:#66645d;--red:#d7263d;--blue:#2457a6;--ok:#1f7a4d;--line:#e2e1dd}
+html.night{color-scheme:dark;--bg:#000000;--card:#000000;--ink:#f1f0ec;--mute:#a3a29c;--blue:#8fb5ef;--ok:#5fd39a;--line:#34353b}
+.card{border:1px solid var(--line)}
+.q{background:var(--card)}
+.themebtn{min-width:44px;padding:0 14px;border-radius:999px;border-width:1.5px}
+.chip{display:inline-block;border:1.5px solid var(--ink);border-radius:8px;padding:1px 10px;font-size:15px;font-weight:500;line-height:1.6;white-space:nowrap}.chip.d{border-color:var(--mute);color:var(--mute);font-family:Bitter,serif}.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font:700 clamp(30px,4.5vw,44px)/1.05 "Noto Sans TC",sans-serif;margin:0;flex:1}
+h2{font-size:24px;margin:0 0 4px;line-height:1.2}
+.sub{color:var(--mute);font-size:14px}
+button,.btn{font:500 16px "Noto Sans TC",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.ghost{border-color:transparent;background:transparent;text-decoration:underline}
+button.danger{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,label.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+input[type=text]{font:16px "Noto Sans TC",sans-serif;width:100%;min-height:40px;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.card{background:var(--card);border-radius:14px;box-shadow:0 1px 0 var(--line),0 10px 24px -14px #0007;position:relative;overflow:hidden}
+.ruled{background-image:linear-gradient(var(--red),var(--red)),repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-size:100% 2px,100% 100%;background-position:0 58px,0 26px;background-repeat:no-repeat,repeat}
+.sets{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.set{padding:16px 18px 18px;text-align:left;border:0;min-height:150px;display:flex;flex-direction:column;gap:6px;font:inherit;width:100%}
+.set .chip:not(.d){font-size:18px;font-weight:700;white-space:normal}
+.set .n{font:700 40px/1 Bitter,serif;margin-top:auto}
+.set .n small{font:500 14px "Noto Sans TC";color:var(--mute);margin-left:6px}
+.empty{padding:40px 24px;text-align:center}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.bar .sp{flex:1}
+.tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);cursor:pointer;user-select:none;font-size:15px}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.w{font:700 17px Bitter,serif}
+.tablewrap{padding:6px 14px 14px}
+.edit td{padding:4px 3px}
+.edit input{min-height:38px;font-size:15px}
+label.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:2.5px dashed var(--ink);border-radius:14px;cursor:pointer;text-align:center;padding:16px;background:color-mix(in srgb,var(--card) 60%,transparent)}
+label.drop.over{background:var(--card)}
+label.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.thumbs figure{margin:0;width:92px;position:relative}
+.thumbs img{width:92px;height:92px;object-fit:cover;border-radius:8px;display:block;border:2px solid var(--line)}
+.thumbs figcaption{font-size:12px;color:var(--mute);text-align:center}
+.thumbs figure.done img{border-color:var(--ok)}.thumbs figure.err img{border-color:var(--red)}
+.status{min-height:24px;font-size:14px;color:var(--mute);margin-top:8px}
+/* flashcard */
+.stage{perspective:1400px;margin:8px 0 14px}
+.flip{width:100%;min-height:clamp(280px,46vh,420px);border:0;padding:0;background:none;display:block;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:70px 24px 28px;text-align:center}
+.face.back{transform:rotateY(180deg);align-items:stretch;text-align:left;justify-content:flex-start}
+.face .tag{position:absolute;top:18px;left:22px;font-size:13px;color:var(--mute)}
+.big{font:700 clamp(36px,8vw,68px)/1.05 Bitter,serif;overflow-wrap:anywhere}
+.pos{font:italic 500 17px Bitter,serif;color:var(--mute);margin-top:8px}
+.def{margin:0 0 12px;line-height:32px}
+.def span{display:block;font-size:12px;color:var(--mute);line-height:20px}
+.zh{font-size:24px;font-weight:700}
+.en{font:500 18px/32px Bitter,serif}
+.counter{font:700 18px Bitter,serif}
+/* quiz */
+.q{padding:72px clamp(18px,4vw,36px) 26px;min-height:240px}
+.q .en{font-size:clamp(19px,2.6vw,24px);line-height:32px}
+.q .zhline{margin-top:10px;font-size:19px;line-height:32px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.opt{min-height:64px;font:700 20px Bitter,serif;border-width:2.5px;text-align:center;overflow-wrap:anywhere}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.meter{height:10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 15%,transparent);overflow:hidden;flex:1;min-width:120px}
+.meter i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.score{font:700 clamp(56px,10vw,88px)/1 Bitter,serif}
+.hide{display:none!important}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.hm{display:none}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.flip{transition:none}}
+</style>
+<script>{const r=document.documentElement;let t=null;try{t=localStorage.getItem('vocab-theme')}catch{}
+if(!t)t=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.classList.toggle('night',t==='dark')}</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="ttl">單字卡盒</h1>
+    <span class="note" id="where">載入中…</span>
+    <button class="themebtn" id="bTheme" aria-label="切換日間／夜間模式">🌙 夜間</button>
+  </header>
+
+  <!-- HOME -->
+  <section id="vHome">
+    <div class="bar"><button class="pri" id="bNew">＋ 新增單字組</button><span class="sp"></span><span class="note">上傳單字照片，自動整理成單字卡</span></div>
+    <div class="sets" id="sets"></div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="vEdit" class="hide">
+    <div class="bar"><button class="ghost" data-go="home">← 返回</button></div>
+    <div class="card" style="padding:20px">
+      <label class="sub" for="eName">單字組名稱</label>
+      <input type="text" id="eName" style="font-size:20px;font-weight:700;margin:4px 0 16px">
+      <label class="drop" id="drop" tabindex="-1">
+        <input type="file" id="file" accept="image/*" multiple>
+        <b style="font-size:18px">點這裡選照片，或把照片拖進來</b>
+        <span class="sub">照片裡有：單字、中文、中文意思、英文意思（缺的欄位會自動補上）</span>
+      </label>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="bar"><button class="pri" id="bRead" disabled>辨識照片中的單字</button><button id="bStop" class="hide">停止</button><span class="status" id="eStat"></span></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="bar" style="padding:8px 14px 0;margin:0"><h2 style="font-size:19px">單字 <span id="eCount" class="sub"></span></h2><span class="sp"></span><button id="bAdd">＋ 手動加一列</button></div>
+      <div class="tablewrap" style="overflow-x:auto"><table class="edit"><thead><tr><th style="width:18%">單字</th><th style="width:9%">詞性</th><th style="width:16%">中文</th><th>中文意思</th><th style="width:30%">英文意思</th><th style="width:44px"></th></tr></thead><tbody id="eRows"></tbody></table></div>
+    </div>
+    <div class="bar"><span class="sp"></span><button data-go="home">取消</button><button class="pri" id="bSave">儲存單字組</button></div>
+  </section>
+
+  <!-- SET -->
+  <section id="vSet" class="hide">
+    <div class="bar"><button class="ghost" data-go="home">← 所有單字組</button><span class="sp"></span><button id="bEditSet">編輯</button><button class="danger" id="bDel">刪除</button></div>
+    <div class="chips" style="margin-top:4px"><h2 id="sName" class="chip" style="font-size:22px;white-space:normal"></h2><span class="chip d" id="sDate"></span><span class="sub" id="sMeta"></span></div>
+    <div class="bar"><button class="pri" id="bCards">翻單字卡</button><button class="pri" id="bQuiz">隨機測驗</button></div>
+    <div class="card"><div class="tablewrap"><table><thead><tr><th>單字</th><th>中文</th><th class="hm">中文意思</th><th>英文意思</th></tr></thead><tbody id="sRows"></tbody></table></div></div>
+  </section>
+
+  <!-- FLASHCARDS -->
+  <section id="vCards" class="hide">
+    <div class="bar"><button class="ghost" data-back>← 返回單字組</button><span class="sp"></span><label class="tog"><input type="checkbox" id="fZh" checked> 顯示中文</label><button id="fShuf">洗牌</button></div>
+    <div class="stage"><button class="flip" id="flip" aria-label="翻面">
+      <div class="face card"><span class="tag">點一下翻面（空白鍵）</span><div class="big" id="fWord"></div><div class="pos" id="fPos"></div></div>
+      <div class="face back card"><span class="tag" id="fWord2"></span><div id="fBack"></div></div>
+    </button></div>
+    <div class="bar"><button id="fPrev">← 上一張</button><span class="sp"></span><span class="counter" id="fCnt"></span><button class="ghost" id="fSay">🔊 發音</button><span class="sp"></span><button class="pri" id="fNext">下一張 →</button></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="vQuiz" class="hide">
+    <div class="bar"><button class="ghost" data-back>← 返回單字組</button><span class="sp"></span><label class="tog"><input type="checkbox" id="qZh" checked> 中文意思</label><label class="tog"><input type="checkbox" id="qEn" checked> 英文意思</label></div>
+    <div id="qBody">
+      <div class="bar" style="margin-top:0"><div class="meter"><i id="qMeter"></i></div><span class="counter" id="qCnt"></span></div>
+      <div class="card q"><span class="tag" style="position:absolute;top:18px;left:22px;font-size:13px;color:var(--mute)">哪個單字是這個意思？</span><div class="en" id="qEnTxt"></div><div class="zhline" id="qZhTxt"></div></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="bar"><span class="status" id="qFb"></span><span class="sp"></span><button class="pri hide" id="qNext">下一題 →</button></div>
+    </div>
+    <div id="qEnd" class="hide card" style="padding:28px">
+      <div class="sub">得分</div><div class="score" id="qScore"></div>
+      <div id="qWrongWrap" style="margin-top:18px"><h2 style="font-size:19px">答錯的單字</h2><table><tbody id="qWrong"></tbody></table></div>
+      <div class="bar"><button class="pri" id="qRetry">再測一次</button><button id="qRetryWrong">只練錯的</button></div>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const views=['vHome','vEdit','vSet','vCards','vQuiz'];
+const show=v=>{views.forEach(x=>$(x).classList.toggle('hide',x!==v));scrollTo(0,0)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+let sets=[],cur=null,col=null,sample=null;
+
+/* ---------- day / night toggle ---------- */
+const root=document.documentElement;
+const isDark=()=>root.classList.contains('night');
+const paintTheme=()=>{$('bTheme').textContent=isDark()?'☀️ 日間':'🌙 夜間'};
+paintTheme();
+let chosen=false;try{chosen=!!localStorage.getItem('vocab-theme')}catch{}
+$('bTheme').onclick=()=>{const d=!isDark();root.classList.toggle('night',d);chosen=true;try{localStorage.setItem('vocab-theme',d?'dark':'light')}catch{}paintTheme()};
+new MutationObserver(()=>{if(!chosen&&root.dataset.theme){root.classList.toggle('night',root.dataset.theme==='dark');paintTheme()}}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- storage: private db, else this browser ---------- */
+const LS='vocab-sets-v1';
+const lsRead=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch{return[]}};
+const lsWrite=()=>{try{localStorage.setItem(LS,JSON.stringify(sets))}catch{}};
+async function saveSet(s){
+  const i=sets.findIndex(x=>x.id===s.id); if(i<0)sets.unshift(s); else sets[i]=s;
+  if(col){await col.doc(s.id).set({name:s.name,created:s.created,words:s.words})} else lsWrite();
+}
+async function removeSet(s){sets=sets.filter(x=>x.id!==s.id); if(col)await col.doc(s.id).delete(); else lsWrite()}
+async function init(){
+  sets=lsRead(); renderHome();
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]).catch(()=>[null,null]);
+  sample=await claude.use('sample').catch(()=>null);
+  const uid=user?await user.id().catch(()=>null):null;
+  if(db&&uid){
+    col=db.collection('data/users/'+uid);
+    $('where').textContent='同步中…';
+    const t=setTimeout(()=>$('where').textContent='暫時連不上雲端，先顯示這台裝置的資料',10000);
+    try{
+      const snap=await col.get(); clearTimeout(t);
+      sets=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.created-a.created);
+      $('where').textContent='已存到你的帳號，換裝置也看得到';
+      renderHome();
+    }catch(e){clearTimeout(t);col=null;$('where').textContent='雲端無法使用，資料存在這台裝置'}
+  } else $('where').textContent='資料存在這台裝置的瀏覽器';
+  if(!sample){$('eStat').textContent='這個檢視無法辨識照片，可以手動輸入單字。'}
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  $('sets').innerHTML=sets.length?sets.map(s=>`<button class="card set" data-id="${esc(s.id)}"><span class="chips"><span class="chip">${esc(s.name)}</span><span class="chip d">${esc(new Date(s.created).toLocaleDateString('zh-TW'))}</span></span><span class="n">${s.words.length}<small>個單字</small></span></button>`).join('')
+  :`<div class="card empty" style="grid-column:1/-1"><h2>還沒有單字組</h2><p class="sub">按「新增單字組」，上傳這週的單字照片就能開始。</p></div>`;
+}
+$('sets').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openSet(sets.find(s=>s.id===b.dataset.id))};
+document.addEventListener('click',e=>{if(e.target.closest('[data-go=home]')){renderHome();show('vHome')} if(e.target.closest('[data-back]')){stopQuiz();openSet(cur)}});
+
+/* ---------- editor ---------- */
+let draft=null,files=[],ctl=null;
+function openEditor(s){
+  draft=s?{...s,words:s.words.map(w=>({...w}))}:{id:'s'+Date.now().toString(36),name:`第 ${sets.length+1} 週`,created:Date.now(),words:[]};
+  files=[];$('thumbs').innerHTML='';$('eName').value=draft.name;$('bRead').disabled=true;
+  if(sample)$('eStat').textContent='';
+  renderRows();show('vEdit');
+}
+const F=['word','pos','zh','meaning','en'];
+function renderRows(){
+  $('eRows').innerHTML=draft.words.map((w,i)=>`<tr>${F.map(f=>`<td><input type="text" data-i="${i}" data-f="${f}" value="${esc(w[f])}" aria-label="${f}"></td>`).join('')}<td><button class="ghost" data-del="${i}" aria-label="刪除" style="padding:0 8px">✕</button></td></tr>`).join('')
+   ||`<tr><td colspan="6" class="sub" style="padding:18px 6px">辨識照片後單字會出現在這裡，也可以手動新增。</td></tr>`;
+  $('eCount').textContent=draft.words.length?`· ${draft.words.length} 個`:'';
+}
+$('eRows').oninput=e=>{const t=e.target;if(t.dataset.f)draft.words[+t.dataset.i][t.dataset.f]=t.value};
+$('eRows').onclick=e=>{const b=e.target.closest('[data-del]');if(b){draft.words.splice(+b.dataset.del,1);renderRows()}};
+$('bAdd').onclick=()=>{draft.words.push({word:'',pos:'',zh:'',meaning:'',en:''});renderRows();const ins=$('eRows').querySelectorAll('input');ins[ins.length-5]?.focus()};
+$('bNew').onclick=()=>openEditor(null);
+function addFiles(list){
+  for(const f of list){if(!f.type.startsWith('image/'))continue;const url=URL.createObjectURL(f);files.push({f,url,state:''})}
+  $('thumbs').innerHTML=files.map((x,i)=>`<figure class="${x.state}"><img src="${x.url}" alt="照片 ${i+1}"><figcaption>${x.state==='done'?'完成':x.state==='err'?'失敗':x.state==='run'?'辨識中…':'照片 '+(i+1)}</figcaption></figure>`).join('');
+  $('bRead').disabled=!sample||!files.some(x=>x.state!=='done');
+}
+$('file').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles(e.dataTransfer.files)};
+
+async function shrink(f){ // keep photos light before sending
+  try{const bmp=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=bmp.width*k|0;c.height=bmp.height*k|0;c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.88));}catch{return f}
+}
+const PROMPT=`這是一張英文單字表的照片。請找出照片中「所有」的英文單字，依照照片中的順序。
+每個單字輸出一個物件：
+{"word":"英文單字（保留原拼字）","pos":"詞性縮寫，例如 n. v. adj. adv.","zh":"簡短中文翻譯","meaning":"中文意思／解釋（一句）","en":"英文意思（英英解釋，一句）"}
+照片上有的內容請照抄；照片上沒有的欄位，請你用正確、適合學生的內容補上。中文一律用繁體中文。
+只回傳一個 JSON 陣列，例如：[{"word":"abandon","pos":"v.","zh":"放棄","meaning":"完全離開或不再繼續某件事","en":"to leave something completely and not return"}]`;
+$('bRead').onclick=async()=>{
+  $('bRead').disabled=true;$('bStop').classList.remove('hide');
+  const todo=files.filter(x=>x.state!=='done');let added=0;
+  for(const [k,x] of todo.entries()){
+    ctl=new AbortController();x.state='run';addFiles([]);
+    $('eStat').textContent=`正在讀第 ${k+1} / ${todo.length} 張照片…（每張約 10–40 秒）`;
+    try{
+      const arr=await sample.json(PROMPT,{images:[await shrink(x.f)],signal:ctl.signal});
+      const have=new Set(draft.words.map(w=>w.word.trim().toLowerCase()));
+      for(const w of Array.isArray(arr)?arr:[]){
+        const o={};F.forEach(f=>o[f]=String(w?.[f]??'').trim());
+        if(o.word&&!have.has(o.word.toLowerCase())){draft.words.push(o);have.add(o.word.toLowerCase());added++}
+      }
+      x.state='done';renderRows();
+    }catch(e){
+      x.state='err';addFiles([]);
+      if(e.code==='cancelled'){x.state='';break}
+      const msg={not_granted:'你沒有允許使用 Claude 辨識，可改成手動輸入。',rate_limited:'使用次數暫時達上限，請稍後再試。',image_rejected:'這張照片無法讀取，請換一張。',invalid_json:'這張沒讀好，可以再按一次辨識。',images_unavailable:'這個檢視無法傳送照片。'}[e.code]||'辨識失敗，可以再試一次。';
+      $('eStat').textContent=msg; if(['not_granted','images_unavailable','sampling_disabled'].includes(e.code)){sample=null;break}
+      continue;
+    }
+  }
+  addFiles([]);$('bStop').classList.add('hide');
+  if(!$('eStat').textContent.includes('失敗')&&!$('eStat').textContent.includes('無法'))$('eStat').textContent=`完成，新增 ${added} 個單字。請檢查下方表格，有錯可直接修改。`;
+};
+$('bStop').onclick=()=>ctl?.abort();
+$('bSave').onclick=async()=>{
+  draft.name=$('eName').value.trim()||'未命名單字組';
+  draft.words=draft.words.filter(w=>w.word.trim());
+  if(!draft.words.length){$('eStat').textContent='至少需要一個單字才能儲存。';return}
+  $('bSave').disabled=true;
+  try{await saveSet(draft);openSet(sets.find(s=>s.id===draft.id))}
+  catch(e){$('eStat').textContent=e.code==='quota_exceeded'?'雲端空間已滿，請刪除舊的單字組。':'儲存失敗，請再試一次。'}
+  $('bSave').disabled=false;
+};
+
+/* ---------- set view ---------- */
+let delArm=false;
+function openSet(s){
+  cur=s;delArm=false;$('bDel').textContent='刪除';
+  $('sName').textContent=s.name;$('sDate').textContent=new Date(s.created).toLocaleDateString('zh-TW');$('sMeta').textContent=`${s.words.length} 個單字`;
+  $('sRows').innerHTML=s.words.map(w=>`<tr><td class="w">${esc(w.word)} <span class="pos" style="font-size:13px">${esc(w.pos)}</span></td><td>${esc(w.zh)}</td><td class="hm">${esc(w.meaning)}</td><td style="font-family:Bitter,serif">${esc(w.en)}</td></tr>`).join('');
+  $('bQuiz').disabled=s.words.length<2;
+  show('vSet');
+}
+$('bEditSet').onclick=()=>openEditor(cur);
+$('bDel').onclick=async()=>{if(!delArm){delArm=true;$('bDel').textContent='再按一次確認刪除';return}await removeSet(cur).catch(()=>{});renderHome();show('vHome')};
+
+/* ---------- flashcards ---------- */
+let deck=[],fi=0;
+const say=w=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch{}};
+function drawCard(){
+  const w=deck[fi],zh=$('fZh').checked;$('flip').classList.remove('on');
+  $('fWord').textContent=w.word;$('fPos').textContent=w.pos;$('fWord2').textContent=w.word+(w.pos?'  '+w.pos:'');
+  $('fBack').innerHTML=(zh?`<p class="def"><span>中文</span><span class="zh">${esc(w.zh)}</span></p>${w.meaning?`<p class="def"><span>中文意思</span>${esc(w.meaning)}</p>`:''}`:'')+`<p class="def"><span>英文意思</span><span class="en">${esc(w.en)}</span></p>`;
+  $('fCnt').textContent=`${fi+1} / ${deck.length}`;$('fPrev').disabled=fi===0;$('fNext').textContent=fi===deck.length-1?'從頭開始 ↺':'下一張 →';
+}
+$('bCards').onclick=()=>{deck=cur.words.slice();fi=0;drawCard();show('vCards')};
+$('flip').onclick=()=>$('flip').classList.toggle('on');
+$('fNext').onclick=()=>{fi=(fi+1)%deck.length;drawCard()};
+$('fPrev').onclick=()=>{if(fi>0){fi--;drawCard()}};
+$('fShuf').onclick=()=>{deck=shuffle(deck);fi=0;drawCard()};
+$('fZh').onchange=drawCard;
+$('fSay').onclick=()=>say(deck[fi].word);
+document.addEventListener('keydown',e=>{
+  if(!$('vCards').classList.contains('hide')&&!e.target.closest('input')){
+    if(e.key==='ArrowRight')$('fNext').click();else if(e.key==='ArrowLeft')$('fPrev').click();else if(e.key===' '){e.preventDefault();$('flip').click()}
+  }
+  if(!$('vQuiz').classList.contains('hide')){const n=+e.key;if(n>=1&&n<=4)$('qOpts').children[n-1]?.click();if(e.key==='Enter'&&!$('qNext').classList.contains('hide'))$('qNext').click()}
+});
+
+/* ---------- quiz ---------- */
+let qs=[],qi=0,right=0,wrong=[],answered=false;
+function startQuiz(pool){qs=shuffle(pool);qi=0;right=0;wrong=[];$('qEnd').classList.add('hide');$('qBody').classList.remove('hide');drawQ();show('vQuiz')}
+function stopQuiz(){answered=true}
+function drawQ(){
+  answered=false;const w=qs[qi];
+  const others=shuffle(cur.words.filter(x=>x.word!==w.word)).slice(0,3);
+  const opts=shuffle([w,...others]);
+  $('qOpts').innerHTML=opts.map((o,i)=>`<button class="opt" data-w="${esc(o.word)}"><span class="note" style="font:12px 'Noto Sans TC';display:block">${i+1}</span>${esc(o.word)}</button>`).join('');
+  $('qNext').classList.add('hide');$('qFb').textContent='';
+  $('qCnt').textContent=`${qi+1} / ${qs.length}`;$('qMeter').style.width=(qi/qs.length*100)+'%';
+  drawPrompt();
+}
+function drawPrompt(){
+  const w=qs[qi];if(!w)return;const zh=$('qZh').checked,en=$('qEn').checked;
+  $('qEnTxt').textContent=en?w.en:'';
+  $('qZhTxt').textContent=zh?[w.zh,w.meaning].filter(Boolean).join('　·　'):'';
+  if(!zh&&!en)$('qEnTxt').textContent='（中文、英文意思都關閉了，請至少開一個）';
+}
+$('qZh').onchange=drawPrompt;$('qEn').onchange=drawPrompt;
+$('qOpts').onclick=e=>{
+  const b=e.target.closest('.opt');if(!b||answered)return;answered=true;
+  const w=qs[qi],ok=b.dataset.w===w.word;
+  for(const o of $('qOpts').children){if(o.dataset.w===w.word)o.classList.add('right');o.disabled=true}
+  if(ok){right++;$('qFb').textContent='答對了！'}else{b.classList.add('wrong');wrong.push(w);$('qFb').textContent=`正確答案是 ${w.word}（${w.zh}）`}
+  $('qZhTxt').textContent=[w.zh,w.meaning].filter(Boolean).join('　·　');say(w.word);
+  $('qNext').classList.remove('hide');$('qNext').textContent=qi===qs.length-1?'看結果':'下一題 →';$('qNext').focus();
+};
+$('qNext').onclick=()=>{qi++;if(qi<qs.length)drawQ();else endQuiz()};
+function endQuiz(){
+  $('qMeter').style.width='100%';$('qBody').classList.add('hide');$('qEnd').classList.remove('hide');
+  $('qScore').textContent=`${right} / ${qs.length}`;
+  $('qWrongWrap').classList.toggle('hide',!wrong.length);$('qRetryWrong').classList.toggle('hide',!wrong.length);
+  $('qWrong').innerHTML=wrong.map(w=>`<tr><td class="w">${esc(w.word)}</td><td>${esc(w.zh)}</td><td style="font-family:Bitter,serif">${esc(w.en)}</td></tr>`).join('');
+}
+$('bQuiz').onclick=()=>startQuiz(cur.words);
+$('qRetry').onclick=()=>startQuiz(cur.words);
+$('qRetryWrong').onclick=()=>startQuiz(wrong.slice());
+
+init();
+}
+</script>
+</body>
+</html>
